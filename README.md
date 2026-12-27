@@ -5,6 +5,9 @@
 [![Version](https://img.shields.io/badge/version-1.1.0-12353d)](RELEASE_NOTES.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+[![Play Live Demo](https://img.shields.io/badge/Play%20Live%20Demo-GitHub%20Pages-0b6e4f?style=for-the-badge)](https://diyorbekrasulmatov.github.io/CyberRange/)
+[![Download Release](https://img.shields.io/badge/Download%20v1.1.0-Offline%20ZIP-1f4e79?style=for-the-badge)](https://github.com/diyorbekrasulmatov/CyberRange/releases/latest)
+
 **Live Demo:** [https://diyorbekrasulmatov.github.io/CyberRange/](https://diyorbekrasulmatov.github.io/CyberRange/)
 
 CyberRange is a single-player browser simulation of corporate IT operations and security incident response. You work at **Northbridge Technologies**, a fictional 48-person company, investigating realistic operational and security problems using an integrated desktop of tickets, directory management, Windows and RADIUS event logs, an interactive network topology map, a SIEM, and a simulated command console.
@@ -13,11 +16,16 @@ Everything runs locally in your browser. There is no backend, no external API, n
 
 ![CyberRange main menu showing saved Incident and Career progress alongside Sandbox mode](docs/screenshots/menu.png)
 
-| Incident investigation desktop (dark theme) | Interactive network topology with a floor uplink outage |
+| Incident investigation desktop (dark theme) | Interactive network topology in Sandbox mode |
 | --- | --- |
-| ![Case File handoff and Chat investigation in Incident Mode](docs/screenshots/desktop.png) | ![Network map tracing PRN-2F past a shut down core switch port](docs/screenshots/map.png) |
+| ![Case File handoff and Chat investigation in Incident Mode](docs/screenshots/desktop.png) | ![Network map tracing PRN-2F during a Sandbox floor uplink outage](docs/screenshots/map.png) |
+
+<details>
+<summary>Spoiler: Scored closing report and debrief view (reveals an Incident Mode solution)</summary>
 
 ![Scored closing report and debrief rationale](docs/screenshots/debrief.png)
+
+</details>
 
 ---
 
@@ -25,17 +33,23 @@ Everything runs locally in your browser. There is no backend, no external API, n
 
 CyberRange runs all three modes on the same deterministic simulation engine, with separate per-mode browser saves:
 
-- **Incident Mode** — Sarah Mitchell in Accounting changed her password and keeps getting locked out. Investigate across all four operational roles (`Help Desk`, `Systems Admin`, `Network Admin`, and `SOC Analyst`) using evidence handoffs. Each case seed deterministically selects one of **four hidden root causes**:
-  1. A personal phone still authenticating to staff Wi-Fi with the old password (case `1`)
-  2. A scheduled task (`AP-Ledger-Sync`) on `FIN-APP01` running under Sarah's personal account (case `3`)
-  3. A misconfigured SSO gateway (`SSO01`) with a 30-day credential cache affecting multiple users (case `7`)
-  4. An unauthorized account takeover over VPN with rogue MFA, a hidden inbox rule, and an active webmail session (case `2`)
+- **Incident Mode** — An Accounting employee changed her password and keeps getting locked out. Investigate across all four operational roles (`Help Desk`, `Systems Admin`, `Network Admin`, and `SOC Analyst`) using evidence handoffs. Each case seed deterministically selects one of **four hidden root causes** spanning user devices, server automation, shared authentication infrastructure, and unauthorized account activity. After fixing the root cause and running a 15-minute verification watch, you file a structured closing report checked against the actual case record (contradictions and missing proof are flagged with reasons) and review a full debrief. Progressive hints are available on demand.
 
-  After fixing the root cause and running a 15-minute verification watch, you file a structured closing report checked against the actual case record (contradictions and missing proof are flagged with reasons) and review a full debrief. Optional progressive hints are built in.
+<details>
+<summary>Spoilers: Incident Mode hidden root causes and deterministic case numbers</summary>
+
+Each case number maps deterministically to one of four hidden causes (useful for replaying specific scenarios or demonstrating the project):
+
+1. **Case `1`** — A personal phone still authenticating to staff Wi-Fi with the old password.
+2. **Case `3`** — A scheduled task (`AP-Ledger-Sync`) on `FIN-APP01` running under Sarah's personal account.
+3. **Case `7`** — A misconfigured SSO gateway (`SSO01`) with a 30-day credential cache affecting multiple users.
+4. **Case `2`** — An unauthorized account takeover over VPN with rogue MFA, a hidden inbox rule, and an active webmail session.
+
+</details>
 
 - **Career Mode** — Start as a named IT intern across **five supervised shifts** (*Front counter*, *Joiners, leavers, full disks*, *Follow the cable*, *Signal and noise*, and *On call*). Mistakes and neglected work carry forward into later shifts. Reach **70 reputation** by the end of Shift 4 to earn promotion and choose one of four specializations: *Senior Support Technician*, *Junior Systems Administrator*, *Junior Network Engineer*, or *Junior Security Analyst*.
 
-- **Sandbox Mode** — Full access to every console, account, service, switch port, and firewall rule as `Range Operator`. Inject **12 realistic faults** (stale phone password, scheduled task on a personal account, SSO credential cache fault, account takeover, phishing campaign, malware beacon, access point in wrong VLAN, rogue DHCP router, leftover guest firewall rule, Floor 2 uplink down, RADIUS service stopped, and blocked print queue), observe live telemetry across all logs and devices, and save/restore full world snapshots.
+- **Sandbox Mode** — Full access to every console, account, service, switch port, and firewall rule as `Range Operator`. Inject **12 realistic operational and security faults** across accounts, servers, network, and security, observe live telemetry across all logs and devices, and save or restore full world snapshots.
 
 ---
 
@@ -51,23 +65,35 @@ CyberRange runs all three modes on the same deterministic simulation engine, wit
 
 ---
 
-## Realistic Scenarios & Examples
+## How the Simulation Works
 
-### 1. Tracing a Recurring Lockout Across Roles (Incident Case `1`)
+### Unified Network Connectivity (Sandbox Example)
+In Sandbox Mode, injecting a **Floor 2 uplink down** fault disables the core switch uplink serving Floor 2. Because `ping`, `tracert`, the network topology map, printing, and authentication all query one shared connectivity engine:
+- `ping PRN-2F` times out and `tracert PRN-2F` stops at the last reachable routed hop without leaking the exact failed switch port in standard terminal output.
+- The Network console distinguishes devices that still have power from devices that cannot be reached behind the broken link, while unaffected floors stay reachable.
+- Restoring a saved snapshot recovers the entire topology, account state, and event log history.
+
+### Guided Walkthroughs (Spoilers)
+
+If you want to play Incident Mode and Career Mode blind first, skip the two collapsed walkthroughs below.
+
+<details>
+<summary>Spoiler: Step-by-step Incident Mode walkthrough (Case 1)</summary>
+
 1. **Help Desk** verifies Sarah by calling back on her directory extension (rather than trusting caller ID alone), learns she only changed her password on her laptop, pins the statement, and hands the case to Systems Admin.
 2. **Systems Admin** checks `DC01` Event `4740` (account locked), finds caller computer `NPS01`, then inspects `NPS01` Event `6273` (RADIUS access denied) to obtain the client MAC address.
 3. **Network Admin** traces that MAC address on the topology map to `PHN-SMITCHELL` connected to `AP-2F-EAST`.
-4. **Remediation & Verification**: Simply unlocking the account causes another lockout within minutes. Updating Sarah's saved Wi-Fi password while locked stops retries without falsely claiming access until her account is unlocked. After both steps, a 15-minute verification watch confirms zero new failures.
-5. **SOC Analyst** triages the SIEM alerts, links pinned evidence, selects verified actions/checks, writes a concrete summary, and reviews the scored report breakdown in the Debrief.
+4. **Remediation & Verification:** Unlocking the account alone causes another lockout within minutes. Updating Sarah's saved Wi-Fi password while locked stops retries without falsely claiming access until her account is unlocked. After both steps, a 15-minute verification watch confirms zero new failures.
+5. **SOC Analyst** triages the SIEM alerts, links pinned evidence, selects verified actions and checks, writes a concrete summary, and reviews the scored report breakdown in the Debrief.
 
-### 2. Unified Network Connectivity & Fault Isolation (Sandbox)
-Injecting **Floor 2 uplink down** shuts down switch port `CORE-SW:3` leading to `SW-2F`. Because `ping`, `tracert`, the network topology map, printing, and authentication all query the same connectivity engine:
-- `ping PRN-2F` times out and `tracert PRN-2F` stops at the last reachable routed hop (`CORE-SW`) without leaking the failed switch port in standard terminal output.
-- The Network console distinguishes devices that still have power from devices that are unreachable behind the broken link, while `PRN-1F` remains reachable.
-- Restoring a saved snapshot cleanly recovers the entire topology, accounts, and logs.
+</details>
 
-### 3. Social Engineering & Least Privilege (Career Mode)
+<details>
+<summary>Spoiler: Career Mode Shift 1 example scenario (social engineering)</summary>
+
 In Shift 1, an urgent ticket claims the CFO needs an immediate password reset before a board call from a withheld number, using pressure and a leaked employee ID. Calling the CFO's directory extension exposes the impersonation; refusing the reset and escalating to Security earns reputation, while resetting it triggers downstream consequences in later shifts.
+
+</details>
 
 ---
 
@@ -90,7 +116,7 @@ Key design properties:
 - **Single connectivity model (`src/engine/net.ts`)** — `connect()` walks the physical path and identifies the first break, keeping `ping`, `tracert`, the React Flow map, printing, and sign-in paths in agreement.
 - **Fact-checked closing reports (`src/engine/report.ts`)** — Evaluates structured root cause, scope, exposure, linked evidence, recorded remediation actions, and summary facts without AI or rigid exact-phrase matching.
 
-For full architectural notes, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). For guidance on discussing the concepts modeled in this project, see [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md).
+For full architectural notes, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). For interview preparation notes *(contains gameplay spoilers)*, see [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md).
 
 ---
 
@@ -105,13 +131,27 @@ For full architectural notes, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). 
 
 ---
 
-## Installation & Local Development
+## Installation & Running Locally
 
-### Prerequisites
-- **Node.js 22.12+ or 24** (developed and tested on Node.js 24)
-- A modern Chromium-based browser
+### Option 1 — Play the Live Demo (No Setup)
+Open [https://diyorbekrasulmatov.github.io/CyberRange/](https://diyorbekrasulmatov.github.io/CyberRange/) in a modern Chromium-based browser.
 
-### Run from source
+### Option 2 — Offline Release ZIP
+Download `cyberrange-v1.1.0.zip` and `cyberrange-v1.1.0.zip.sha256` from [GitHub Releases](https://github.com/diyorbekrasulmatov/CyberRange/releases/latest), optionally verify the checksum (`sha256sum -c cyberrange-v1.1.0.zip.sha256`), extract the archive, and launch the bundled local server (opening `app/index.html` directly over `file://` is blocked by browser module CORS rules):
+
+```bash
+# Linux / macOS
+./start.sh        # serves on http://127.0.0.1:4320 (pass a port as $1 if needed)
+
+# Windows or cross-platform (requires Node.js 18+ or Python 3)
+node serve.mjs
+# or
+python3 -m http.server 4320 --bind 127.0.0.1 --directory app
+```
+
+### Option 3 — Run from Source
+
+Requires **Node.js 22.12+ or 24** (developed and tested on Node.js 24):
 
 ```bash
 git clone https://github.com/diyorbekrasulmatov/CyberRange.git
@@ -122,7 +162,7 @@ npm run dev
 
 Open `http://127.0.0.1:4317` in your browser.
 
-### Build locally & for GitHub Pages
+### Build & Package Commands
 
 ```bash
 # Relocatable production build (used by local preview and the standalone release ZIP)
@@ -131,24 +171,9 @@ npm run preview   # serves dist/ at http://127.0.0.1:4318
 
 # GitHub Pages production build (with /CyberRange/ base path)
 npm run build:pages
-```
 
-### Build and run the standalone release ZIP
-
-```bash
+# Build the standalone release ZIP and SHA-256 checksum in release/
 npm run package
-```
-
-This creates `release/cyberrange-v1.1.0.zip` and its SHA-256 checksum (with bundled `THIRD_PARTY_LICENSES.txt`). After extracting the archive, serve it locally (opening `app/index.html` directly over `file://` is blocked by browser module CORS rules):
-
-```bash
-# Linux / macOS
-./start.sh        # serves on http://127.0.0.1:4320 (pass a port as $1 if needed)
-
-# Windows or cross-platform
-node serve.mjs
-# or
-python3 -m http.server 4320 --bind 127.0.0.1 --directory app
 ```
 
 ---
@@ -209,6 +234,6 @@ CyberRange was built with AI assistance (Claude Code) and is intended as an educ
 
 ## License & Third-Party Notices
 
-CyberRange is released under the **MIT License**. See [LICENSE](LICENSE) for details.
+CyberRange is released under the **MIT License** (`Copyright (c) 2026 Diyorbek Rasulmatov`). See [LICENSE](LICENSE) for full terms.
 
-Bundled third-party software retains its own licenses, including React, React Flow, D3 modules, Zustand, and Lucide icons (MIT, ISC, and BSD-3-Clause), and the fonts Instrument Sans and IBM Plex Mono (SIL Open Font License 1.1). Running `npm run package` generates full bundled license texts in `THIRD_PARTY_LICENSES.txt`.
+Bundled third-party software retains its own licenses, including React, React Flow, D3 modules, Zustand, and Lucide icons (MIT, ISC, and BSD-3-Clause), and the fonts Instrument Sans and IBM Plex Mono (SIL Open Font License 1.1). Running `npm run package` generates full bundled license texts in `THIRD_PARTY_LICENSES.txt`, which is also included inside the official release ZIP.
