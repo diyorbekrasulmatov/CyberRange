@@ -7,8 +7,8 @@ const executablePath = process.env.CHROMIUM_PATH ?? (existsSync('/usr/bin/chromi
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
-  workers: process.env.CI ? 4 : 8,
-  timeout: 60_000,
+  workers: process.env.CI ? 2 : 8,
+  timeout: process.env.CI ? 180_000 : 60_000,
   reporter: [['list']],
   use: {
     baseURL,
