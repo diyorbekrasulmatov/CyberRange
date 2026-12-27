@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify build, unit tests, and Playwright E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build production bundle (relocatable)
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright browser tests
+        run: npm run e2e
+
+      - name: Build GitHub Pages production bundle
+        run: npm run build:pages
+
+      - name: Validate GitHub Pages bundle paths and assets
+        run: |
+          test -f dist/index.html
+          test -f dist/icon.svg
+          grep -q '/CyberRange/assets/' dist/index.html
+          echo "Verified /CyberRange/ asset paths in dist/index.html:"
+          cat dist/index.html
+
+      - name: Smoke-test GitHub Pages bundle under /CyberRange/
+        run: |
+          node -e '
+            const http = require("node:http");
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const root = path.resolve("dist");
+            const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+            const server = http.createServer((req, res) => {
+              const urlPath = new URL(req.url, "http://127.0.0.1").pathname;
+              if (!urlPath.startsWith("/CyberRange/")) { res.writeHead(404); res.end("Not found"); return; }
+              const rel = urlPath.slice("/CyberRange/".length) || "index.html";
+              const file = path.join(root, rel);
+              if (!file.startsWith(root) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); res.end("Not found"); return; }
+              res.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream" });
+              fs.createReadStream(file).pipe(res);
+            });
+            server.listen(4328, "127.0.0.1", () => console.log("Listening on 4328"));
+          ' &
+          PID=$!
+          trap "kill $PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4328/CyberRange/ >/dev/null && break; sleep 0.2; done
+          curl -sf http://127.0.0.1:4328/CyberRange/icon.svg >/dev/null
+          E2E_BASE_URL=http://127.0.0.1:4328/CyberRange/ npx playwright test tests/e2e/platform.spec.ts -g "saves survive a reload"
+
+      - name: Upload CI-approved Pages build artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-dist
+          path: dist
+          retention-days: 7
