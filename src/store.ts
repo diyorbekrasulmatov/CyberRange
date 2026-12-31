@@ -42,12 +42,16 @@ export function useApp<T>(pick: (s: AppState) => T): T { return useSyncExternalS
 export const useWorld = (): World => useApp((s) => s.session!.world);
 
 // Saving: the newest state always wins, and only one write runs at a time.
-let writing = false;
+let saving: Promise<void> | undefined;
 let dirty = false;
-async function flush() {
-  if (writing) { dirty = true; return; }
-  writing = true;
-  do {
+/** Resolves once everything up to this moment is written, also when another write was already running. */
+function flush(): Promise<void> {
+  dirty = true;
+  saving ??= writeAll().finally(() => { saving = undefined; });
+  return saving;
+}
+async function writeAll() {
+  while (dirty) {
     dirty = false;
     const s = state.session;
     if (!s) break;
@@ -59,8 +63,7 @@ async function flush() {
     } catch (e) {
       set({ storageError: `Progress could not be saved: ${e instanceof Error ? e.message : 'storage unavailable'}` });
     }
-  } while (dirty);
-  writing = false;
+  }
 }
 const touch = () => { void flush(); };
 
