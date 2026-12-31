@@ -46,7 +46,7 @@ test('sandbox: inject, observe, edit, snapshot and restore', async ({ page }) =>
   await expect(c.getByText('Clean company')).toBeVisible();
 });
 
-test('saves survive a reload and stay separate by mode', async ({ page }) => {
+test('saves survive a reload and stay separate by mode', { tag: '@cross-browser' }, async ({ page }) => {
   const g = new Game(page);
   await g.incident(1);
   await g.verify();
@@ -120,7 +120,7 @@ test('windows, taskbar, clock and notifications work with mouse and keyboard', a
   await g.btn(/Pause running clock/).click();
 });
 
-test('terminal reads and changes the same company as the windows', async ({ page }) => {
+test('terminal reads and changes the same company as the windows', { tag: '@cross-browser' }, async ({ page }) => {
   const g = new Game(page);
   await g.incident(1);
   await g.verify();
@@ -162,7 +162,7 @@ test('meets automated WCAG 2.1 AA checks: career', async ({ page }) => {
 });
 
 for (const [name, size] of [['phone', { width: 390, height: 844 }], ['small laptop', { width: 1024, height: 640 }]] as const) {
-  test(`fits a ${name} screen at 125% text without sideways scrolling`, async ({ page }) => {
+  test(`fits a ${name} screen at 125% text without sideways scrolling`, { tag: '@cross-browser' }, async ({ page }) => {
     await page.setViewportSize(size);
     const g = new Game(page);
     await g.incident(1);
@@ -181,7 +181,7 @@ for (const [name, size] of [['phone', { width: 390, height: 844 }], ['small lapt
 }
 
 for (const [name, size] of [['phone', { width: 390, height: 844 }], ['desktop', { width: 1440, height: 900 }]] as const) {
-  test(`the network map shows every device with a margin on a ${name} screen`, async ({ page }) => {
+  test(`the network map shows every device with a margin on a ${name} screen`, { tag: '@cross-browser' }, async ({ page }) => {
     await page.setViewportSize(size);
     const g = new Game(page);
     await g.incident(1);
