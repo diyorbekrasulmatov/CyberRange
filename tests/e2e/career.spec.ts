@@ -151,7 +151,7 @@ test('five shifts, promotion, specialization and a finished career', async ({ pa
   await expect(c.locator('.shifts .done')).toHaveCount(5);
 });
 
-test('supervisor steps in, neglect costs reputation, a shift can be retried', async ({ page }) => {
+test('supervisor steps in, neglect costs reputation, a shift can be retried', { tag: '@cross-browser' }, async ({ page }) => {
   const g = new Game(page);
   await g.career('Sam Reyes');
   await g.btn('Start shift 1').click();

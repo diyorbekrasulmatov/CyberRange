@@ -13,6 +13,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  compatibility:
+    name: Cross-browser checks (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.browser }}
+
   verify:
     name: Verify build, unit tests, and Playwright E2E
     runs-on: ubuntu-latest
@@ -82,7 +101,7 @@ jobs:
           trap "kill $PID 2>/dev/null || true" EXIT
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:4328/CyberRange/ >/dev/null && break; sleep 0.2; done
           curl -sf http://127.0.0.1:4328/CyberRange/icon.svg >/dev/null
-          E2E_BASE_URL=http://127.0.0.1:4328/CyberRange/ npx playwright test tests/e2e/platform.spec.ts -g "saves survive a reload"
+          E2E_BASE_URL=http://127.0.0.1:4328/CyberRange/ npx playwright test --project=chromium tests/e2e/platform.spec.ts -g "saves survive a reload"
 
       - name: Upload CI-approved Pages build artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

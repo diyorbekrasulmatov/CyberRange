@@ -115,7 +115,7 @@ test('closing report: filler comes back with reasons, the draft survives a reloa
   await expect(d).toContainText('Done, but not reported');
 });
 
-test('a printer queue reports at once what was printed', async ({ page }) => {
+test('a printer queue reports at once what was printed', { tag: '@cross-browser' }, async ({ page }) => {
   const g = new Game(page);
   await g.sandbox();
   await g.win('Range Console').getByRole('button', { name: 'Inject Blocked print queue' }).click();
@@ -127,7 +127,7 @@ test('a printer queue reports at once what was printed', async ({ page }) => {
   await expect(s.locator('.printed')).toContainText('Payslips-March.pdf');
 });
 
-test('the theme is remembered and applies everywhere', async ({ page }) => {
+test('the theme is remembered and applies everywhere', { tag: '@cross-browser' }, async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Use dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -141,7 +141,7 @@ test('the theme is remembered and applies everywhere', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
-test('the task bar follows the case and a handoff offers a direct switch', async ({ page }) => {
+test('the task bar follows the case and a handoff offers a direct switch', { tag: '@cross-browser' }, async ({ page }) => {
   const g = new Game(page);
   await g.incident(1);
   const brief = page.getByRole('region', { name: 'Current task' });

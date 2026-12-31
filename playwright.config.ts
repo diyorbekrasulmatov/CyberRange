@@ -14,8 +14,18 @@ export default defineConfig({
     baseURL,
     viewport: { width: 1440, height: 900 },
     screenshot: 'only-on-failure',
-    launchOptions: executablePath ? { executablePath } : undefined,
   },
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        browserName: 'chromium',
+        launchOptions: executablePath ? { executablePath } : undefined,
+      },
+    },
+    { name: 'firefox', use: { browserName: 'firefox' }, grep: /@cross-browser/ },
+    { name: 'webkit', use: { browserName: 'webkit' }, grep: /@cross-browser/ },
+  ],
   // Tests run against the production build, never the dev server.
   webServer: process.env.E2E_BASE_URL
     ? undefined

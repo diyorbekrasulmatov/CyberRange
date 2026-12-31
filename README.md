@@ -134,7 +134,7 @@ For full architectural notes, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). 
 ## Installation & Running Locally
 
 ### Option 1 — Play the Live Demo (No Setup)
-Open [https://diyorbekrasulmatov.github.io/CyberRange/](https://diyorbekrasulmatov.github.io/CyberRange/) in a modern Chromium-based browser.
+Open [https://diyorbekrasulmatov.github.io/CyberRange/](https://diyorbekrasulmatov.github.io/CyberRange/) in a modern browser. Chromium has the most extensive test coverage.
 
 ### Option 2 — Offline Release ZIP
 Download `cyberrange-v1.1.0.zip` and `cyberrange-v1.1.0.zip.sha256` from [GitHub Releases](https://github.com/diyorbekrasulmatov/CyberRange/releases/latest), optionally verify the checksum (`sha256sum -c cyberrange-v1.1.0.zip.sha256`), extract the archive, and launch the bundled local server (opening `app/index.html` directly over `file://` is blocked by browser module CORS rules):
@@ -190,13 +190,27 @@ npm run build       # Production bundle verification
 npm run e2e         # 49 Playwright browser & WCAG 2.1 AA tests against dist/
 ```
 
-Or run all five checks together with:
+You can also run all five checks in one command.
 
 ```bash
 npm run check
 ```
 
-Notes for browser tests:
+### Firefox and WebKit
+
+CI runs the full Chromium suite plus ten checks each in Playwright Firefox and WebKit on Linux. The `@cross-browser` tests cover all three game modes, saved progress, keyboard controls, themes, role handoffs, text scaling and network map layout.
+
+After `npm ci`, install both additional engines and run the cross-browser tests.
+
+```bash
+npx playwright install --with-deps firefox webkit
+npm run build
+npm run e2e:cross
+```
+
+Use `npx playwright test --project=firefox` or `--project=webkit` to run one engine. The Chromium executable override applies only to the Chromium project.
+
+#### Browser settings
 - Playwright automatically uses `CHROMIUM_PATH` if set, `/usr/bin/chromium` when installed on Linux, or Playwright's managed Chromium (`npx playwright install chromium`).
 - `npm run e2e` serves `dist/` on `127.0.0.1:4318`. To run the suite against an already running instance (for example, an extracted release archive), pass `E2E_BASE_URL=http://127.0.0.1:4320 npm run e2e`.
 
@@ -213,7 +227,7 @@ Notes for browser tests:
 
 ## Known Limitations
 
-- **Browser and OS coverage** — Automated and manual verification has been performed on **Chromium on Linux only**. Firefox, Safari, macOS, Windows, and physical mobile devices are currently untested (mobile layout is tested via emulated phone viewports at `390x844`).
+- **Browser and OS coverage** — Linux CI covers Chromium and selected Firefox and WebKit workflows. Testing WebKit on Linux does not verify Safari on Apple devices. Windows, macOS and physical mobile devices remain untested. Phone layout checks use a `390x844` viewport.
 - **Accessibility testing scope** — Verified with automated WCAG 2.1 Level A and AA checks (`axe-core`) and keyboard navigation tests, not with assistive screen readers.
 - **Closing report matching** — The rule-based report checker recognizes many natural phrasings without AI, but unusual wording may trigger a warning; players can still submit a report with warnings unless required facts are missing or contradicted by the case record.
 - **Save portability** — Saves remain in a single browser/origin and cannot yet be exported or imported across devices.
