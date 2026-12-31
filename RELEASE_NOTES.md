@@ -1,3 +1,12 @@
+# Unreleased
+
+## Fixed
+- "Save and return to menu" could lose your last action, or show no save at all, when an earlier save was still being written. It now waits until everything is saved.
+
+## Changed
+- Firefox and WebKit are tested in CI, next to Chromium.
+- Updated a development dependency (`js-yaml`) with a known vulnerability. It was never part of the game.
+
 # CyberRange 1.1.0
 
 One consistent network, honest reports and a new workplace.

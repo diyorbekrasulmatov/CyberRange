@@ -185,7 +185,7 @@ Run the full verification pipeline:
 ```bash
 npm run typecheck   # TypeScript strict typecheck (tsc -b --noEmit)
 npm run lint        # ESLint with --max-warnings 0 and jsx-a11y rules
-npm test            # 132 Vitest unit tests across 7 suites
+npm test            # 133 Vitest unit tests across 8 suites
 npm run build       # Production bundle verification
 npm run e2e         # 49 Playwright browser & WCAG 2.1 AA tests against dist/
 ```
