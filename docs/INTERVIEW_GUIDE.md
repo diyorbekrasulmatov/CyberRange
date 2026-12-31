@@ -83,7 +83,7 @@ People and services get only the access they need. In shift two, a new starter g
 - **How do ping and the map agree?** Both ask one function that walks the path and finds the first break. A test compares them for every device under every kind of break.
 - **How is the report judged without AI?** Selected actions and checks are compared with a record of what happened. The text is only searched for concrete facts, in many wordings, so an unusual phrasing can be missed.
 - **How does replay work?** A session stores a seed and the list of actions. The same input rebuilds the same world.
-- **How was it tested?** 133 unit tests on the simulation engine and saving and 49 Playwright browser tests against the production build. See the Testing section in `README.md`.
+- **How was it tested?** 160 unit tests, 133 of them on the simulation engine and saving, and 49 Playwright browser tests against the production build. See the Testing section in `README.md`.
 - **What would you improve?** Test other browsers, let players export saves, and model Active Directory's handling of recent old passwords.
 
 ## A story to practise

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -36,6 +37,8 @@ jobs:
     name: Verify build, unit tests, and Playwright E2E
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      pages-artifact: pages-${{ github.sha }}-${{ github.run_attempt }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -103,10 +106,47 @@ jobs:
           curl -sf http://127.0.0.1:4328/CyberRange/icon.svg >/dev/null
           E2E_BASE_URL=http://127.0.0.1:4328/CyberRange/ npx playwright test --project=chromium tests/e2e/platform.spec.ts -g "saves survive a reload"
 
-      - name: Upload CI-approved Pages build artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v7
+      # Same condition as the deploy job below. tests/unit/deployment.test.ts checks both.
+      - name: Upload the Pages build of this commit
+        if: >-
+          github.repository == 'diyorbekrasulmatov/CyberRange' &&
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-pages-artifact@v5
         with:
-          name: pages-dist
+          name: pages-${{ github.sha }}-${{ github.run_attempt }}
           path: dist
           retention-days: 7
+
+  # Publishes only what this run has checked and built. It never uses files from another run,
+  # because a run started by a pull request can contain anything.
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [compatibility, verify]
+    if: >-
+      github.repository == 'diyorbekrasulmatov/CyberRange' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Someone can repeat an old run. Its commit was fine once, but it must not replace a newer version.
+      - name: Check that this is still the newest commit on main
+        run: |
+          newest=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ -z "$newest" ] || [ "$newest" != "$GITHUB_SHA" ]; then
+            echo "::error::Not deployed. This run checked $GITHUB_SHA, but main is at ${newest:-an unknown commit}."
+            exit 1
+          fi
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.verify.outputs.pages-artifact }}

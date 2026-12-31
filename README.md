@@ -1,7 +1,6 @@
 # CyberRange
 
 [![CI](https://github.com/diyorbekrasulmatov/CyberRange/actions/workflows/ci.yml/badge.svg)](https://github.com/diyorbekrasulmatov/CyberRange/actions/workflows/ci.yml)
-[![Deploy GitHub Pages](https://github.com/diyorbekrasulmatov/CyberRange/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/diyorbekrasulmatov/CyberRange/actions/workflows/deploy-pages.yml)
 [![Version](https://img.shields.io/badge/version-1.1.0-12353d)](RELEASE_NOTES.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -176,6 +175,12 @@ npm run build:pages
 npm run package
 ```
 
+### Publishing the Live Demo
+
+Every push to `main` runs all checks. If they pass, the same CI run publishes the GitHub Pages build it has just tested. Pull requests, forks and other branches never publish.
+
+To publish again by hand, open **Actions → CI → Run workflow** and choose `main`. This repeats every check first. Repeating an older run does not publish it, because only the newest commit on `main` is accepted. `tests/unit/deployment.test.ts` checks these rules.
+
 ---
 
 ## Testing
@@ -185,7 +190,7 @@ Run the full verification pipeline:
 ```bash
 npm run typecheck   # TypeScript strict typecheck (tsc -b --noEmit)
 npm run lint        # ESLint with --max-warnings 0 and jsx-a11y rules
-npm test            # 133 Vitest unit tests across 8 suites
+npm test            # 160 Vitest unit tests across 9 suites
 npm run build       # Production bundle verification
 npm run e2e         # 49 Playwright browser & WCAG 2.1 AA tests against dist/
 ```

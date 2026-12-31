@@ -5,6 +5,7 @@
 
 ## Changed
 - Firefox and WebKit are tested in CI, next to Chromium.
+- The live demo is published by the CI run that checked and built it, and only for the newest commit on `main`. Pull requests and forks cannot publish it.
 - Updated a development dependency (`js-yaml`) with a known vulnerability. It was never part of the game.
 
 # CyberRange 1.1.0
